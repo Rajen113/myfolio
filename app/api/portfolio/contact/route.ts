@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { findUserForPortfolio } from "@/lib/utils/portfolio-lookup";
 import { contactSubmissionSchema } from "@/lib/validations/contact";
 import { isContactRateLimited } from "@/lib/contact/rate-limit";
+import { getClientIp } from "@/lib/security/client-ip";
 
 export async function POST(req: Request) {
   try {
@@ -32,10 +33,7 @@ export async function POST(req: Request) {
     }
 
     // 3. Rate limiting check
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0] ||
-      req.headers.get("x-real-ip") ||
-      "unknown-ip";
+    const ip = getClientIp(req);
 
     if (isContactRateLimited(ip)) {
       return NextResponse.json(

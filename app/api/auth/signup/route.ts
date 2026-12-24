@@ -3,15 +3,13 @@ import { hash } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { signupSchema } from "@/lib/validations/auth";
 import { isReservedUsername } from "@/lib/constants/reserved-usernames";
+import { getClientIp } from "@/lib/security/client-ip";
 
 import { checkRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0] ||
-      req.headers.get("x-real-ip") ||
-      "unknown-ip";
+    const ip = getClientIp(req);
 
     const rateLimit = checkRateLimit({
       key: `signup:${ip}`,

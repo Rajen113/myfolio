@@ -4,7 +4,7 @@ import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { UserRole, UserStatus } from "@prisma/client";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+const { handlers, auth: nextAuth, signIn, signOut } = NextAuth({
   trustHost: true,
   providers: [
     Credentials({
@@ -87,3 +87,41 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   secret: process.env.AUTH_SECRET,
 });
+
+export { handlers, signIn, signOut };
+
+/**
+ * Auth.js validates the JWT signature, but JWT claims can outlive an account
+ * suspension. Re-check the current account on every server-side session read
+ * so protected pages and API handlers immediately reject suspended users.
+ */
+export async function auth() {
+  const session = await nextAuth();
+
+  if (!session?.user?.id) {
+    return null;
+  }
+
+  const currentUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      username: true,
+      role: true,
+      status: true,
+    },
+  });
+
+  if (!currentUser || currentUser.status === UserStatus.SUSPENDED) {
+    return null;
+  }
+
+  return {
+    ...session,
+    user: {
+      ...session.user,
+      username: currentUser.username || undefined,
+      role: currentUser.role,
+      status: currentUser.status,
+    },
+  };
+}

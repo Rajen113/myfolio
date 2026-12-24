@@ -80,6 +80,11 @@ export default async function Image({ params }: Props) {
     }
   }
 
+  // Draft portfolio data must never be exposed through social-preview images.
+  if (!user?.portfolioSettings?.isPublished) {
+    return new Response("Not Found", { status: 404 });
+  }
+
   const name = user?.profile?.fullName || user?.name || user?.username || "Developer";
   const headline = user?.profile?.headline || "Professional Portfolio";
   const themeColor = user?.portfolioSettings?.themeColor || "#2563EB";
