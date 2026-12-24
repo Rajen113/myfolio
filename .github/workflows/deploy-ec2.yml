@@ -52,4 +52,4 @@ jobs:
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes \
             "$EC2_USER@$EC2_HOST" \
-            "cd '$EC2_APP_DIR' && git fetch origin main && git checkout main && git pull --ff-only origin main && docker compose up -d --build --remove-orphans && curl --fail --silent --show-error http://127.0.0.1/api/ready >/dev/null && echo 'EC2 deployment healthy at '\$(git rev-parse --short HEAD)"
+            "cd '$EC2_APP_DIR' && git fetch origin main && git checkout main && git reset --hard origin/main && docker compose up -d --build --remove-orphans && curl --fail --silent --show-error http://127.0.0.1/api/ready >/dev/null && echo 'EC2 deployment healthy at '\$(git rev-parse --short HEAD)"
