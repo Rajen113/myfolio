@@ -2,6 +2,7 @@ import { isSafeUrl } from "../lib/validations/url";
 import { checkRateLimit } from "../lib/rate-limit";
 import { validateDomain } from "../lib/utils/domain";
 import { usernameSchema } from "../lib/validations/auth";
+import { getClientIp } from "../lib/security/client-ip";
 
 async function runSecurityTests() {
   console.log("🔒 Running MyFolio Security Suite...\n");
@@ -59,6 +60,30 @@ async function runSecurityTests() {
   assert(limit1.success && limit1.remaining === 1, "First request allowed under limit");
   assert(limit2.success && limit2.remaining === 0, "Second request allowed under limit");
   assert(!limit3.success && limit3.remaining === 0, "Third request blocked over limit");
+
+  // 5. Trusted reverse-proxy client address extraction
+  console.log("\n--- 5. Trusted Client IP Extraction ---");
+  assert(
+    getClientIp({
+      headers: new Headers({
+        "x-real-ip": "198.51.100.20",
+        "x-forwarded-for": "203.0.113.10, 198.51.100.20",
+      }),
+    }) === "198.51.100.20",
+    "Uses the proxy-provided real client address"
+  );
+  assert(
+    getClientIp({
+      headers: new Headers({
+        "x-forwarded-for": "203.0.113.10, 198.51.100.20",
+      }),
+    }) === "198.51.100.20",
+    "Uses the closest address from a trusted forwarding chain"
+  );
+  assert(
+    getClientIp({ headers: new Headers({ "x-real-ip": "spoofed" }) }) === "unknown-ip",
+    "Rejects invalid client address headers"
+  );
 
   console.log(`\n========================================`);
   console.log(`Security Test Summary: ${passed} Passed, ${failed} Failed`);

@@ -4,13 +4,11 @@ import { usernameSchema } from "@/lib/validations/auth";
 import { auth } from "@/lib/auth";
 
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/security/client-ip";
 
 export async function GET(req: Request) {
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0] ||
-      req.headers.get("x-real-ip") ||
-      "unknown-ip";
+    const ip = getClientIp(req);
 
     const rateLimit = checkRateLimit({
       key: `username-check:${ip}`,

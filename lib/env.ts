@@ -1,4 +1,5 @@
 import { z } from "zod/v3";
+import crypto from "node:crypto";
 import fs from "fs";
 import path from "path";
 
@@ -23,14 +24,14 @@ function loadEnvFile() {
     // Ignore reading errors
   }
 
-  // Development/test defaults keep local startup usable without weakening
-  // production, where both values must be explicitly configured.
+  // Keep local development usable without ever falling back to a predictable
+  // authentication secret. Production still requires an explicit secret.
   if (process.env.NODE_ENV !== "production") {
     if (!process.env.DATABASE_URL || process.env.DATABASE_URL === "") {
       process.env.DATABASE_URL = "postgresql://postgres:password@localhost:5432/myfolio?schema=public";
     }
     if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET === "") {
-      process.env.AUTH_SECRET = "dev-only-myfolio-secret-change-me";
+      process.env.AUTH_SECRET = crypto.randomBytes(32).toString("hex");
     }
   }
 }

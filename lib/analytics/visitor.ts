@@ -1,6 +1,7 @@
 import crypto from "crypto";
 
-const ANALYTICS_SECRET = process.env.AUTH_SECRET || "myfolio-analytics-daily-privacy-salt";
+const ANALYTICS_SECRET =
+  process.env.AUTH_SECRET || crypto.randomBytes(32).toString("hex");
 
 /**
  * Generates a privacy-preserving daily visitor hash.
