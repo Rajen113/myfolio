@@ -1,5 +1,5 @@
 import { MetadataRoute } from "next";
-import { getRootDomain } from "@/lib/utils/subdomain";
+import { getRootDomain } from "@/lib/utils/root-domain";
 
 export default function robots(): MetadataRoute.Robots {
   const rootDomain = getRootDomain();

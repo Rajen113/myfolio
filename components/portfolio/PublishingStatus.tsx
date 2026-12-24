@@ -14,8 +14,8 @@ import {
   CheckCircle2,
   Lock,
 } from "lucide-react";
-import { getPortfolioUrl } from "@/lib/utils/portfolio-url";
-import { getRootDomain } from "@/lib/utils/subdomain";
+import { getPortfolioPath, getPortfolioUrl } from "@/lib/utils/portfolio-url";
+import { getRootDomain } from "@/lib/utils/root-domain";
 
 interface ReadinessItem {
   label: string;
@@ -44,19 +44,18 @@ export default function PublishingStatus({
   const [toastMessage, setToastMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const primarySubdomainUrl = getPortfolioUrl(username);
-  const rootDomain = getRootDomain();
-  const shortSubdomainDisplay = `${username.toLowerCase()}.${rootDomain}`;
-  const shortPathDisplay = `${rootDomain}/${username.toLowerCase()}`;
+  const portfolioUrl = getPortfolioUrl(username);
+  const portfolioPath = getPortfolioPath(username);
+  const displayUrl = `${getRootDomain()}${portfolioPath}`;
 
   const handleCopy = async () => {
     try {
       if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(primarySubdomainUrl);
+        await navigator.clipboard.writeText(portfolioUrl);
       } else {
         // Fallback for non-HTTPS or legacy browsers
         const textArea = document.createElement("textarea");
-        textArea.value = primarySubdomainUrl;
+        textArea.value = portfolioUrl;
         document.body.appendChild(textArea);
         textArea.select();
         document.execCommand("copy");
@@ -163,10 +162,7 @@ export default function PublishingStatus({
             <div className="space-y-1">
               <div className="flex items-center gap-2 bg-slate-950 px-3.5 py-1.5 rounded-xl border border-slate-800 text-indigo-400 font-semibold">
                 <Globe className="w-3.5 h-3.5 shrink-0 text-indigo-400" />
-                <span className="truncate max-w-[200px] sm:max-w-xs">{shortSubdomainDisplay}</span>
-              </div>
-              <div className="text-[11px] text-slate-500 text-right pr-1">
-                Also: {shortPathDisplay}
+                <span className="truncate max-w-[200px] sm:max-w-xs">{displayUrl}</span>
               </div>
             </div>
           ) : (
@@ -241,7 +237,7 @@ export default function PublishingStatus({
         ) : (
           <>
             <a
-              href={primarySubdomainUrl}
+              href={portfolioUrl}
               target="_blank"
               rel="noopener noreferrer"
               suppressHydrationWarning
@@ -303,14 +299,11 @@ export default function PublishingStatus({
               </p>
               <div className="space-y-1.5">
                 <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-indigo-400 font-bold text-center">
-                  {shortSubdomainDisplay}
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/60 font-mono text-[11px] text-slate-400 text-center">
-                  {shortPathDisplay}
+                  {displayUrl}
                 </div>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed pt-1">
-                Anyone with these URLs will be able to view your public portfolio website.
+                Anyone with this URL will be able to view your public portfolio website.
               </p>
             </div>
 
@@ -353,8 +346,7 @@ export default function PublishingStatus({
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Your portfolio will no longer be publicly accessible at{" "}
-                <span className="font-mono text-indigo-300 font-semibold">{shortSubdomainDisplay}</span> or{" "}
-                <span className="font-mono text-indigo-300 font-semibold">{shortPathDisplay}</span>.
+                <span className="font-mono text-indigo-300 font-semibold">{displayUrl}</span>.
               </p>
               <p className="text-xs text-slate-400 leading-relaxed pt-1">
                 Your profile, projects, skills, experience, and education data will NOT be deleted.

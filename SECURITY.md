@@ -50,7 +50,7 @@ Please include:
 
 ### 5. Custom Domain & Host Routing Security
 * Hostname normalization and validation (`lib/utils/domain.ts`).
-* Reserved system domain protection prevents users from connecting `myfolio.com`, `app.myfolio.com`, or reserved subdomains.
+* Reserved system domain protection prevents users from connecting `myfolio.com` or reserved usernames.
 * Cryptographic DNS TXT verification token checks prior to domain activation.
 
 ### 6. HTTP & Browser Security Headers

@@ -10,8 +10,8 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
-import { getPortfolioUrl } from "@/lib/utils/portfolio-url";
-import { getRootDomain } from "@/lib/utils/subdomain";
+import { getPortfolioPath, getPortfolioUrl } from "@/lib/utils/portfolio-url";
+import { getRootDomain } from "@/lib/utils/root-domain";
 
 interface PreviewBannerProps {
   isPublished: boolean;
@@ -30,8 +30,7 @@ export default function PreviewBanner({
   const [errorMessage, setErrorMessage] = useState("");
 
   const liveUrl = username ? getPortfolioUrl(username) : "";
-  const rootDomain = getRootDomain();
-  const displaySubdomain = username ? `${username}.${rootDomain}` : "";
+  const displayPath = username ? `${getRootDomain()}${getPortfolioPath(username)}` : "";
 
   const handlePublish = async () => {
     setIsPublishing(true);
@@ -154,7 +153,7 @@ export default function PreviewBanner({
                 Your portfolio will become publicly visible at:
               </p>
               <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-indigo-400 font-bold text-center">
-                {displaySubdomain}
+                {displayPath}
               </div>
               <p className="text-xs text-slate-400 leading-relaxed pt-1">
                 Anyone with this URL will be able to view your public portfolio website.

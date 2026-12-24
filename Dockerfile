@@ -9,6 +9,10 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY prisma ./prisma/
+COPY prisma.config.ts ./
+
+ARG DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build"
+ENV DATABASE_URL=${DATABASE_URL}
 
 RUN npm ci
 
@@ -22,8 +26,21 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
+# These values are only used while compiling the bundle. Runtime values are
+# supplied by Docker Compose or the deployment platform.
+ARG DATABASE_URL="postgresql://build:build@127.0.0.1:5432/build"
+ARG AUTH_SECRET="build-placeholder-secret-not-used-at-runtime"
+ARG NEXTAUTH_URL="https://build.invalid"
+ENV DATABASE_URL=${DATABASE_URL}
+ENV AUTH_SECRET=${AUTH_SECRET}
+ENV NEXTAUTH_URL=${NEXTAUTH_URL}
+
 RUN npx prisma generate
 RUN npm run build
+
+# Used by the Compose migration job. It keeps the Prisma CLI available without
+# adding development dependencies to the smaller runtime image.
+FROM builder AS migrator
 
 # Stage 3: Runner
 FROM node:20-alpine AS runner

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { z } from "zod";
+import { z } from "zod/v3";
 
 const updateResumeSettingsSchema = z.object({
   template: z.enum(["PROFESSIONAL", "MODERN", "MINIMAL"]).optional(),

@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { getPrimaryPortfolioUrl } from "@/lib/utils/portfolio-url";
-import { getRootDomain } from "@/lib/utils/subdomain";
+import { getRootDomain } from "@/lib/utils/root-domain";
 
 export const dynamic = "force-dynamic";
 

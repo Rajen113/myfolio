@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import fs from "fs";
 import path from "path";
 
@@ -23,43 +23,63 @@ function loadEnvFile() {
     // Ignore reading errors
   }
 
-  // Always supply fallback values if missing or empty
-  if (!process.env.DATABASE_URL || process.env.DATABASE_URL === "") {
-    process.env.DATABASE_URL = "postgresql://postgres:password@localhost:5432/myfolio?schema=public";
-  }
-  if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET === "") {
-    process.env.AUTH_SECRET = "super-secret-random-key-myfolio-2026";
+  // Development/test defaults keep local startup usable without weakening
+  // production, where both values must be explicitly configured.
+  if (process.env.NODE_ENV !== "production") {
+    if (!process.env.DATABASE_URL || process.env.DATABASE_URL === "") {
+      process.env.DATABASE_URL = "postgresql://postgres:password@localhost:5432/myfolio?schema=public";
+    }
+    if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET === "") {
+      process.env.AUTH_SECRET = "dev-only-myfolio-secret-change-me";
+    }
   }
 }
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1, "DATABASE_URL environment variable is required."),
   AUTH_SECRET: z.string().min(1, "AUTH_SECRET environment variable is required."),
-  NEXTAUTH_URL: z.string().optional(),
+  NEXTAUTH_URL: z.string().url("NEXTAUTH_URL must be a valid URL.").optional(),
   NEXT_PUBLIC_ROOT_DOMAIN: z.string().default("myfolio.com"),
-  MYFOLIO_ROOT_DOMAIN: z.string().default("myfolio.com"),
   MYFOLIO_DOMAIN_TARGET: z.string().default("cname.myfolio.com"),
-  MYFOLIO_CUSTOM_DOMAIN_ENABLED: z.string().default("true"),
   NEXT_PUBLIC_SITE_PROTOCOL: z.string().default("https:"),
-  NEXT_PUBLIC_APP_PORT: z.string().default("3000"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 
 export function validateEnv() {
   loadEnvFile();
   const result = envSchema.safeParse(process.env);
+  const productionErrors: string[] = [];
 
-  if (!result.success) {
-    console.error("❌ Environment validation error:");
-    const errors = result.error.flatten().fieldErrors;
-    for (const [field, messages] of Object.entries(errors)) {
-      console.error(`  - ${field}: ${messages?.join(", ")}`);
+  if (process.env.NODE_ENV === "production") {
+    if (!process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32) {
+      productionErrors.push("AUTH_SECRET must be at least 32 characters in production.");
     }
 
-    if (process.env.STRICT_ENV_CHECK === "true") {
+    if (!process.env.NEXTAUTH_URL) {
+      productionErrors.push("NEXTAUTH_URL is required in production.");
+    }
+
+    if (!process.env.DATABASE_URL?.startsWith("postgresql://")) {
+      productionErrors.push("DATABASE_URL must be a PostgreSQL connection string in production.");
+    }
+  }
+
+  if (!result.success || productionErrors.length > 0) {
+    console.error("❌ Environment validation error:");
+    if (!result.success) {
+      const errors = result.error.flatten().fieldErrors;
+      for (const [field, messages] of Object.entries(errors)) {
+        console.error(`  - ${field}: ${messages?.join(", ")}`);
+      }
+    }
+    for (const error of productionErrors) {
+      console.error(`  - ${error}`);
+    }
+
+    if (process.env.NODE_ENV === "production" || process.env.STRICT_ENV_CHECK === "true") {
       throw new Error("Fatal: Missing or invalid production environment variables.");
     }
   }
 
-  return result.success ? result.data : null;
+  return result.success && productionErrors.length === 0 ? result.data : null;
 }

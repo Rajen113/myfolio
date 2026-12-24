@@ -1,5 +1,6 @@
 import { isSafeUrl } from "../lib/validations/url";
 import { validateDomain } from "../lib/utils/domain";
+import { getRootDomain } from "../lib/utils/root-domain";
 import { validateEnv } from "../lib/env";
 import { logger } from "../lib/logger";
 
@@ -27,11 +28,12 @@ async function runSmokeTests() {
     assert(false, `Environment configuration failed: ${(e as Error).message}`);
   }
 
-  // 2. Custom Domain & Wildcard Subdomain Logic
-  console.log("\n--- 2. Testing Custom Domain & Subdomain Logic ---");
+  // 2. Custom Domain Logic
+  console.log("\n--- 2. Testing Custom Domain Logic ---");
+  const rootDomain = getRootDomain();
   assert(validateDomain("john-doe.com").valid, "Valid external custom domain allowed");
-  assert(!validateDomain("myfolio.com").valid, "System root domain protected");
-  assert(!validateDomain("admin.myfolio.com").valid, "System subdomain protected");
+  assert(!validateDomain(rootDomain).valid, "System root domain protected");
+  assert(!validateDomain(`admin.${rootDomain}`).valid, "System hostname protected");
 
   // 3. Security & URL Sanitization Smoke Check
   console.log("\n--- 3. Testing Security & URL Sanitization ---");
