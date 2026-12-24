@@ -1,0 +1,55 @@
+name: Deploy to EC2
+
+on:
+  workflow_run:
+    workflows: ["MyFolio CI Pipeline"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-ec2-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy production to EC2
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+      EC2_KNOWN_HOSTS: ${{ secrets.EC2_KNOWN_HOSTS }}
+      EC2_APP_DIR: ${{ secrets.EC2_APP_DIR }}
+
+    steps:
+      - name: Configure SSH
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$EC2_HOST"
+          test -n "$EC2_USER"
+          test -n "$EC2_SSH_KEY"
+          test -n "$EC2_KNOWN_HOSTS"
+          test -n "$EC2_APP_DIR"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$EC2_SSH_KEY" > "$HOME/.ssh/myfolio_ec2"
+          printf '%s\n' "$EC2_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/myfolio_ec2" "$HOME/.ssh/known_hosts"
+
+      - name: Pull, build, migrate, and restart
+        shell: bash
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/myfolio_ec2" \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$EC2_USER@$EC2_HOST" \
+            "cd '$EC2_APP_DIR' && git fetch origin main && git checkout main && git pull --ff-only origin main && docker compose up -d --build --remove-orphans && curl --fail --silent --show-error http://127.0.0.1/api/ready >/dev/null && echo 'EC2 deployment healthy at '\$(git rev-parse --short HEAD)"

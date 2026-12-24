@@ -157,3 +157,21 @@ Continuous Integration is powered by GitHub Actions (`.github/workflows/ci.yml`)
 4. TypeScript compile check (`npm run typecheck`).
 5. Security, analytics, contact, resume, and smoke unit test suites (`npm test`).
 6. Next.js production build validation (`npm run build`).
+
+Continuous Deployment is powered by `.github/workflows/deploy-ec2.yml`. After the CI
+workflow succeeds for `main`, it connects to the production EC2 instance over SSH,
+pulls the merged commit, rebuilds the Docker services, runs pending Prisma migrations,
+and verifies `GET /api/ready`.
+
+Configure these GitHub repository secrets before enabling deployment:
+
+| Secret | Value |
+| --- | --- |
+| `EC2_HOST` | Current EC2 public IP or DNS name |
+| `EC2_USER` | `ubuntu` |
+| `EC2_SSH_KEY` | Contents of the deployment private key |
+| `EC2_KNOWN_HOSTS` | Output of `ssh-keyscan -H <EC2_HOST>` |
+| `EC2_APP_DIR` | `/opt/myfolio` |
+
+The EC2 server must already contain the production `.env` file. It is intentionally
+not stored in GitHub or the repository.
