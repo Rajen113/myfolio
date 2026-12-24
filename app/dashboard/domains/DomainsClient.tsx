@@ -500,7 +500,7 @@ export default function DomainsClient({
                 <span className="font-mono text-white font-bold">{showDeleteModal.domain}</span>?
               </p>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Your portfolio will no longer be accessible via this domain. Your profile, projects, skills, experience, and education data will remain safe and accessible via your MyFolio subdomain.
+                Your portfolio will no longer be accessible via this domain. Your profile, projects, skills, experience, and education data will remain safe and accessible via your MyFolio URL.
               </p>
             </div>
 

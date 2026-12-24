@@ -13,6 +13,7 @@ jobs:
     env:
       DATABASE_URL: "postgresql://postgres:password@localhost:5432/myfolio?schema=public"
       AUTH_SECRET: "ci-secret-key-32-bytes-minimum-length-key"
+      NEXTAUTH_URL: "http://localhost:3000"
       NEXT_PUBLIC_ROOT_DOMAIN: "myfolio.com"
 
     steps:

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import {
   DEGREE_OPTIONS,
   FIELD_OF_STUDY_OPTIONS,

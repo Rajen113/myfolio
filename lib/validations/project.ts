@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { optionalSafeUrl } from "./url";
 
 export const projectSchema = z.object({

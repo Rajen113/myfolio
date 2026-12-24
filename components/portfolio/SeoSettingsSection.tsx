@@ -47,7 +47,7 @@ export default function SeoSettingsSection({
 
   const previewTitle = seoTitle.trim() || defaultTitle;
   const previewDescription = seoDescription.trim() || defaultDesc;
-  const displayUrl = primaryUrl || `https://${portfolioData.username}.myfolio.com`;
+  const displayUrl = primaryUrl || `https://myfolio.com/${portfolioData.username}`;
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

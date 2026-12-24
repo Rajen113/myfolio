@@ -1,4 +1,4 @@
-import { getRootDomain } from "./subdomain";
+import { getRootDomain } from "./root-domain";
 
 export interface UserWithCustomDomains {
   username?: string | null;
@@ -13,8 +13,7 @@ export interface UserWithCustomDomains {
  * Generate primary public portfolio URL following priority:
  * 1. Primary Active Custom Domain (https://rajenmandal.com)
  * 2. Verified Custom Domain (https://rajenmandal.com)
- * 3. Subdomain (https://rajen.myfolio.com)
- * 4. Path fallback (https://myfolio.com/rajen)
+ * 3. Root-domain path (https://myfolio.com/rajen)
  */
 export function getPrimaryPortfolioUrl(user: UserWithCustomDomains): string {
   if (!user || !user.username) return "";
@@ -40,41 +39,29 @@ export function getPrimaryPortfolioUrl(user: UserWithCustomDomains): string {
     }
   }
 
-  // 3. Fallback to Subdomain URL
+  // 3. Fallback to the root-domain path
   return getPortfolioUrl(username);
 }
 
-/**
- * Generate full dynamic public URL for a user's portfolio subdomain.
- * Supports client-side browser port detection and server-side SSR fallbacks.
- */
+/** Generate the canonical root-domain path URL for a user's portfolio. */
 export function getPortfolioUrl(username: string): string {
   if (!username) return "";
-  const cleanUsername = username.toLowerCase().trim();
+  const path = getPortfolioPath(username);
 
-  // In browser context
   if (typeof window !== "undefined") {
-    const host = window.location.host;
-    const protocol = window.location.protocol;
-
-    if (host.includes("localhost")) {
-      const port = window.location.port ? `:${window.location.port}` : ":3000";
-      return `${protocol}//${cleanUsername}.localhost${port}`;
-    }
-
-    const rootDomain = getRootDomain();
-    return `${protocol}//${cleanUsername}.${rootDomain}`;
+    return `${window.location.origin}${path}`;
   }
 
-  // Server-side default logic
-  const rootDomain = getRootDomain();
-  if (process.env.NODE_ENV === "development" || rootDomain.includes("localhost")) {
-    const port = process.env.NEXT_PUBLIC_APP_PORT || "3000";
-    return `http://${cleanUsername}.localhost:${port}`;
+  if (process.env.NEXTAUTH_URL) {
+    try {
+      return `${new URL(process.env.NEXTAUTH_URL).origin}${path}`;
+    } catch {
+      // Fall through to the configured root domain.
+    }
   }
 
   const protocol = process.env.NEXT_PUBLIC_SITE_PROTOCOL || "https:";
-  return `${protocol}//${cleanUsername}.${rootDomain}`;
+  return `${protocol}//${getRootDomain()}${path}`;
 }
 
 /**

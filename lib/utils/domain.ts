@@ -1,4 +1,4 @@
-import { getRootDomain } from "./subdomain";
+import { getRootDomain } from "./root-domain";
 
 /**
  * Safely normalize user-submitted domain string.
@@ -54,7 +54,7 @@ export function validateDomain(input: string): { valid: boolean; error?: string;
     return { valid: false, error: "Please enter a valid domain name (e.g. example.com or www.example.com)." };
   }
 
-  // Protect MyFolio root domain and any MyFolio subdomains
+  // Protect the MyFolio root domain and its reserved hostnames
   const rootDomain = getRootDomain().toLowerCase().trim();
   if (
     domain === rootDomain ||

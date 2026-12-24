@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 import { isReservedUsername } from "@/lib/constants/reserved-usernames";
 
 export const usernameSchema = z

@@ -32,8 +32,8 @@ async function runSecurityTests() {
   // 2. Domain Security & Reservation Tests
   console.log("\n--- 2. Testing Custom Domain Security ---");
   assert(!validateDomain("myfolio.com").valid, "Rejects root system domain (myfolio.com)");
-  assert(!validateDomain("app.myfolio.com").valid, "Rejects app subdomain (app.myfolio.com)");
-  assert(!validateDomain("api.myfolio.com").valid, "Rejects api subdomain (api.myfolio.com)");
+  assert(!validateDomain("app.myfolio.com").valid, "Rejects reserved hostname (app.myfolio.com)");
+  assert(!validateDomain("api.myfolio.com").valid, "Rejects reserved hostname (api.myfolio.com)");
   assert(!validateDomain("127.0.0.1").valid, "Rejects IPv4 address");
   assert(!validateDomain("localhost").valid, "Rejects localhost");
   assert(validateDomain("rajenmandal.com").valid, "Accepts valid external custom domain");

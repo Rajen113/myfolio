@@ -41,15 +41,15 @@ assert(getDeviceType(null) === "unknown", "Null User-Agent classified as unknown
 
 // 3. Test Referrer Normalization
 assert(
-  normalizeReferrer("https://www.linkedin.com/feed/", "rajen.myfolio.com") === "linkedin.com",
+  normalizeReferrer("https://www.linkedin.com/feed/", "myfolio.com") === "linkedin.com",
   "Normalizes LinkedIn feed URL to linkedin.com"
 );
 assert(
-  normalizeReferrer("https://google.com/search?q=myfolio", "rajen.myfolio.com") === "google.com",
+  normalizeReferrer("https://google.com/search?q=myfolio", "myfolio.com") === "google.com",
   "Normalizes Google search URL to google.com"
 );
 assert(
-  normalizeReferrer("https://rajen.myfolio.com/projects", "rajen.myfolio.com") === "Direct",
+  normalizeReferrer("https://myfolio.com/rajen/projects", "myfolio.com") === "Direct",
   "Internal host referrer returns Direct"
 );
 assert(normalizeReferrer("", "myfolio.com") === "Direct", "Empty referrer returns Direct");

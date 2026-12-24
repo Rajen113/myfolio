@@ -21,7 +21,7 @@ This document covers the end-to-end production deployment process for the **MyFo
 
 * **Frontend & Server**: Next.js App Router (Standalone Node.js server)
 * **Database**: PostgreSQL 16
-* **Reverse Proxy**: Nginx 1.25 (handles SSL termination, wildcard subdomains, and custom domain routing)
+* **Reverse Proxy**: Nginx 1.25 (handles SSL termination and custom domain routing)
 * **Containerization**: Docker & Docker Compose
 
 ---
@@ -33,12 +33,10 @@ This document covers the end-to-end production deployment process for the **MyFo
 | Variable Name | Required | Default / Description |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
-| `AUTH_SECRET` | Yes | 32-byte secret key for Auth.js JWT signing |
+| `AUTH_SECRET` | Yes | At least 32 random characters for Auth.js JWT signing |
 | `NEXTAUTH_URL` | Yes | Base canonical site URL (e.g. `https://myfolio.com`) |
-| `NEXT_PUBLIC_ROOT_DOMAIN` | No | `myfolio.com` (Used for wildcard subdomains) |
-| `MYFOLIO_ROOT_DOMAIN` | No | `myfolio.com` |
+| `NEXT_PUBLIC_ROOT_DOMAIN` | No | `myfolio.com` (Canonical root domain) |
 | `MYFOLIO_DOMAIN_TARGET` | No | `cname.myfolio.com` (Target CNAME record for user custom domains) |
-| `MYFOLIO_CUSTOM_DOMAIN_ENABLED` | No | `true` |
 | `NODE_ENV` | Yes | `production` |
 
 ---
@@ -50,23 +48,22 @@ This document covers the end-to-end production deployment process for the **MyFo
 1. **Clone repository & prepare environment**:
    ```bash
    cp .env.example .env
-   # Edit .env with production credentials
+   # Set strong credentials and use postgres:5432 as the database hostname.
+   # DATABASE_URL=postgresql://USER:PASSWORD@postgres:5432/myfolio?schema=public
    ```
 
 2. **Build and start services**:
    ```bash
-   docker-compose up -d --build
+   docker compose up -d --build
    ```
 
-3. **Deploy database migrations**:
-   ```bash
-   docker-compose exec app npx prisma migrate deploy
-   ```
+   The `migrator` service applies all pending Prisma migrations before the app
+   service is allowed to start.
 
-4. **Verify container health**:
+3. **Verify container health**:
    ```bash
-   curl http://localhost:3000/api/health
-   curl http://localhost:3000/api/ready
+   curl http://localhost/api/health
+   curl http://localhost/api/ready
    ```
 
 ---
@@ -97,11 +94,10 @@ This document covers the end-to-end production deployment process for the **MyFo
 
 ## 4. Reverse Proxy & DNS Setup
 
-### Wildcard Subdomain DNS Configuration
-Configure an `A` record and wildcard `CNAME` record in your DNS provider:
+### Root Domain DNS Configuration
+Configure the root domain to point to the application or reverse proxy:
 
 * `A` -> `@` -> `YOUR_SERVER_IP`
-* `CNAME` -> `*` -> `myfolio.com`
 
 ### Custom Domain CNAME Target
 Instruct users connecting custom domains to configure a CNAME record:

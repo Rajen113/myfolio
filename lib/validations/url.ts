@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod/v3";
 
 /**
  * Validates that a URL string is safe (strictly http:// or https://, or relative / path),

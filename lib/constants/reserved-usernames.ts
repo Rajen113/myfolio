@@ -1,7 +1,41 @@
-import { RESERVED_SUBDOMAINS, isReservedSubdomain } from "./reserved-subdomains";
-
-export const RESERVED_USERNAMES: readonly string[] = RESERVED_SUBDOMAINS;
+export const RESERVED_USERNAMES: readonly string[] = [
+  "www",
+  "app",
+  "api",
+  "admin",
+  "dashboard",
+  "auth",
+  "login",
+  "signup",
+  "settings",
+  "support",
+  "help",
+  "docs",
+  "blog",
+  "status",
+  "mail",
+  "email",
+  "cdn",
+  "static",
+  "assets",
+  "dev",
+  "staging",
+  "test",
+  "profile",
+  "username",
+  "about",
+  "contact",
+  "terms",
+  "privacy",
+  "favicon",
+  "robots",
+  "sitemap",
+  "index",
+  "home",
+  "myfolio",
+];
 
 export function isReservedUsername(username: string): boolean {
-  return isReservedSubdomain(username);
+  if (!username) return true;
+  return RESERVED_USERNAMES.includes(username.toLowerCase().trim());
 }
